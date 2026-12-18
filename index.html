@@ -1,0 +1,615 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>agnosticBOX · Replayable code tests for developers and AI agents</title>
+<meta name="description" content="Run SBX-1 programs offline and check the result on another device with a JSON receipt. Apply for an invite to the agnosticBOX developer preview.">
+<link rel="canonical" href="https://pnmcguire480.github.io/agnosticBOX/">
+<link rel="icon" type="image/svg+xml" href="./favicon.svg">
+<link rel="sitemap" type="application/xml" href="./sitemap.xml">
+<meta name="theme-color" content="#0b1116">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="agnosticBOX">
+<meta property="og:title" content="agnosticBOX · Can another machine reproduce your result?">
+<meta property="og:description" content="Run SBX-1 programs offline and verify results with JavaScript and Python. Apply for a developer preview invite.">
+<meta property="og:url" content="https://pnmcguire480.github.io/agnosticBOX/">
+<meta property="og:image" content="https://pnmcguire480.github.io/agnosticBOX/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="agnosticBOX developer preview. Two independent engines reproduce the same run.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="agnosticBOX · Taking applications now">
+<meta name="twitter:description" content="Save a receipt, replay it on another machine and check the result.">
+<meta name="twitter:image" content="https://pnmcguire480.github.io/agnosticBOX/share.png">
+<script type="application/ld+json">
+{
+  "@context":"https://schema.org",
+  "@type":"SoftwareApplication",
+  "name":"agnosticBOX",
+  "url":"https://pnmcguire480.github.io/agnosticBOX/",
+  "image":"https://pnmcguire480.github.io/agnosticBOX/share.png",
+  "applicationCategory":"DeveloperApplication",
+  "operatingSystem":"Windows, macOS, Linux",
+  "softwareVersion":"0.3.0 developer preview",
+  "description":"Run SBX-1 assembly offline, share a receipt and replay the result with independent JavaScript and Python engines."
+}
+</script>
+<style>
+:root {
+  color-scheme:dark;
+  --base:#0a1015; --plate:#111a21; --line:#30404a; --text:#f3f5f2;
+  --muted:#b2c0ca; --dim:#95a8b4; --mint:#73ecc4; --amber:#ffbc57; --error:#ff8782;
+  --mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace;
+  --grid:linear-gradient(#99c7df0c 1px,transparent 1px),linear-gradient(90deg,#99c7df0c 1px,transparent 1px);
+}
+* { box-sizing:border-box }
+body { margin:0; background:var(--base); color:var(--text); font:1rem/1.62 "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif }
+a { color:var(--mint); text-underline-offset:4px }
+a:hover { color:white }
+button, input, summary { cursor:pointer; font:inherit }
+button { color:inherit; background:none; border:0; padding:0 }
+:focus-visible { outline:3px solid #8bdfff; outline-offset:4px }
+[hidden] { display:none!important }
+h1,h2,h3,p,pre,ol,figure,dl,dd { margin:0 }
+p { color:var(--muted); max-width:64ch }
+strong { color:var(--text) }
+code,pre,.label,.mono { font-family:var(--mono) }
+p code { color:var(--mint); font-size:.94em; overflow-wrap:anywhere }
+h1,h2,h3 { font-family:"Segoe UI Variable Display","Segoe UI",system-ui,sans-serif; line-height:1.08; letter-spacing:-.045em; font-weight:690 }
+h1 { font-size:clamp(2.9rem,11.5vw,4.5rem); line-height:1.04; letter-spacing:-.055em }
+h1 span { color:var(--amber) }
+h2 { font-size:clamp(2.1rem,4vw,3.7rem); text-wrap:balance }
+h3 { font-size:1.375rem; letter-spacing:-.025em }
+.label { font-size:.7625rem; line-height:1.45; text-transform:uppercase; letter-spacing:.09em; color:var(--dim); font-weight:600 }
+.kicker { display:flex; align-items:center; gap:12px; color:var(--amber); margin-bottom:20px }
+.kicker::before { content:""; width:26px; height:10px; background:repeating-linear-gradient(115deg,var(--amber) 0 3px,transparent 3px 6px) }
+.row,.cta,.secondary,.brand,nav a { display:flex; align-items:center; gap:10px }
+.spread { justify-content:space-between }
+.wrap { width:min(calc(100% - 36px),660px); margin-inline:auto }
+.icon { width:20px; height:20px; flex:none; stroke:currentColor; stroke-width:1.8; fill:none; stroke-linejoin:round; stroke-linecap:round }
+.skip:not(:focus) { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%) }
+header { background:#0b1117; border-bottom:1px solid var(--line) }
+header .wrap { min-height:68px }
+.brand,nav a,.cta,.secondary { min-height:44px; color:var(--text); text-decoration:none; font-weight:630 }
+.brand { letter-spacing:-.045em; font-weight:750; font-size:1.25rem; gap:6px }
+.brand svg { width:32px; height:auto }
+.brand b { color:var(--amber); font-weight:800 }
+nav a:not(.cta) { display:none }
+.cta { padding:12px 16px; justify-content:center; gap:12px; color:#17140f; background:var(--amber); font-weight:700; border-radius:5px; box-shadow:inset 0 1px #ffffff57 }
+.cta:hover { color:#100e08; background:#ffd28d }
+nav .cta { padding:8px 12px; font-size:.875rem }
+nav .icon { display:none }
+.secondary { color:var(--muted); font-size:.94rem; gap:6px }
+.secondary:hover, nav a:not(.cta):hover { color:var(--amber) }
+.hero,.invitation { background:radial-gradient(ellipse at 80% 56%,#12453b42,transparent 48%),var(--grid); background-size:auto,48px 48px,48px 48px }
+.hero .wrap,.pair { padding-block:44px; display:grid; grid-template-columns:minmax(0,1fr); gap:36px }
+.open { display:flex; align-items:center; gap:12px; color:var(--mint); margin:0 0 20px 4px }
+.open::before { content:""; background:var(--mint); width:8px; height:8px; border-radius:50%; box-shadow:0 0 0 4px #73ecc41c,0 0 16px #73ecc460 }
+.lead { font-size:1.1rem; line-height:1.55; margin-top:22px; max-width:43ch }
+.actions { flex-wrap:wrap; gap:8px 18px; margin-top:24px }
+.preview { color:var(--dim); margin-top:14px; font-size:.875rem }
+.device { --signal:var(--mint); border:1px solid #52636c; background:linear-gradient(120deg,#1d2b33,#101920 70%); border-radius:12px; padding:10px; box-shadow:0 18px 50px #0005,inset 0 2px 0 #ffffff10; scroll-margin:16px }
+.device[data-state="mismatch"] { --signal:var(--error) }
+.device[data-state="pending"] { --signal:var(--amber) }
+.device-head { margin:2px 4px 12px }
+.device-head .label { color:var(--text); font-size:.75rem }
+.device-head .icon { color:var(--amber) }
+.device-head small { color:var(--muted); font-size:.8125rem }
+.panel { background:#0a1218; border:1px solid #354652; border-radius:6px }
+.config { padding:14px 12px; flex-wrap:wrap }
+.config .label { display:block; font-size:.6875rem; margin-bottom:7px }
+.tape,.switch { font:600 .95rem/1 var(--mono); gap:6px }
+.tape span,.switch span { min-width:34px; min-height:44px; border-radius:4px; border:1px solid #3c505b; background:#17252e; display:grid; place-items:center }
+.switch label { position:relative }
+.switch input { position:absolute; opacity:0; width:100%; height:100%; margin:0 }
+.switch span { color:var(--muted); min-width:46px; background:none; border-color:#647682 }
+.switch input:checked + span { background:#392c1c; color:var(--amber); border-color:var(--amber) }
+.switch input:focus-visible + span { outline:3px solid #8bdfff; outline-offset:3px }
+.switch label:hover span { color:white; border-color:white }
+.schematic { display:block; width:100%; height:auto }
+.schematic text { font:600 16px var(--mono); fill:var(--muted) }
+.schematic .reading { font-size:22px; fill:var(--mint) }
+.schematic .shell { fill:#1e3137; stroke:#9eb9b9; stroke-width:1.8 }
+.schematic .wires { stroke:#40685d; stroke-width:2; fill:none }
+.schematic .flow { stroke:var(--mint); stroke-width:2.5; stroke-dasharray:9 42 }
+.schematic .face { fill:var(--signal); filter:drop-shadow(0 0 5px #b7efd764) }
+[data-state="mismatch"] .happy,[data-state="pending"] .happy,.worried,.thinking { display:none }
+[data-state="mismatch"] .worried,[data-state="pending"] .thinking { display:block }
+[data-stage="1"] .readings { visibility:hidden }
+[data-stage="1"] .flow { display:none }
+[data-stage="2"] .flow { animation:route 1.1s linear 3 }
+@keyframes route { to { stroke-dashoffset:-102 } }
+.verdict { background:#0b191e; font-weight:650; color:var(--signal); font-size:.97rem; border-top:1px solid var(--line); padding:12px; gap:6px; flex-wrap:wrap }
+.verdict .label { color:var(--signal); font-size:.75rem }
+.stages { gap:0; margin:12px 0 }
+.stages button { min-height:44px; flex:1; font-weight:600; font-size:.875rem; color:var(--muted); border-bottom:2px solid #394951 }
+.stages button:hover { color:white; background:#ffffff08 }
+.stages button[aria-pressed="true"] { color:var(--amber); border-color:currentColor }
+.stages button span { font:500 .875rem var(--mono); margin-right:4px }
+.explain { padding:0 4px 4px; font-size:.9375rem; min-height:4.6em; line-height:1.5 }
+.explain strong { color:var(--signal) }
+.explain code { color:inherit; white-space:nowrap }
+.note { color:var(--dim); font-size:.875rem; line-height:1.52 }
+figcaption.note { margin:12px auto 0; text-align:center }
+.band { border-top:1px solid var(--line) }
+.wash { background:#0e171e }
+.copy p { margin-top:18px }
+.copy p:first-of-type { font-size:1.1rem }
+.copy h3 { margin-top:28px }
+.evidence { background:#091016; border:1px solid #354651; border-radius:7px; overflow:hidden }
+.file { background:#192630; color:var(--text); padding:12px 16px; font-size:.875rem }
+.file .icon { color:var(--mint) }
+.source { font-size:.9375rem; line-height:1.65; padding:18px 8px; background:var(--grid); background-size:28px 28px }
+.source .n { display:inline-block; width:3em; margin-right:1.75em; text-align:right; user-select:none; color:#859ca8 }
+.source em,.source i { font-style:normal; color:var(--amber) }
+.source b { color:var(--mint); font-weight:500 }
+.source i { color:#cdb8fe }
+summary { list-style:none; padding:20px 0; display:flex; align-items:center; justify-content:space-between; gap:15px; font-weight:630; font-size:1.0625rem }
+summary::-webkit-details-marker { display:none }
+summary::after { content:'+'; color:var(--amber); font:1.5rem/1 var(--mono) }
+summary:hover { color:var(--amber) }
+[open] summary::after { content:'−' }
+.verify { border-top:1px dashed #47606c }
+.verify summary { padding:14px 18px; font-size:.94rem; outline-offset:-4px }
+.verify-body { padding:0 18px 18px; font-size:.875rem }
+dt { margin-top:12px; font-weight:600 }
+dd code { display:block; overflow-wrap:anywhere; color:var(--mint); font-size:.8125rem }
+.steps { list-style:none; padding:0 }
+.steps li { position:relative; padding:0 0 30px 46px }
+.steps li:last-child { padding-bottom:0 }
+.steps li:not(:last-child)::before { content:""; position:absolute; left:14px; top:0; bottom:0; width:1px; background:#36534f }
+.steps span { display:grid; place-items:center; position:absolute; left:0; top:0; border:1px solid #396d5d; background:#12332f; color:var(--mint); border-radius:50%; width:30px; height:30px; font:600 .875rem var(--mono) }
+.steps p { margin-top:8px }
+.terminal { margin-top:26px; background:#111c23; border:1px solid var(--line); border-left:3px solid var(--mint); padding:16px }
+.terminal code { display:block; margin-top:8px; font-size:clamp(.8125rem,2.9vw,1rem); overflow-wrap:anywhere }
+.terminal code::before { content:"$ "; color:var(--mint); user-select:none }
+.prompt { background:#101e25; border:1px solid #3b515c; padding:20px; border-radius:7px }
+.prompt .label { color:var(--mint) }
+.prompt p { font:1rem/1.7 var(--mono); color:var(--text); margin:16px 0 0 }
+.collab { background:linear-gradient(105deg,#0c171c 30%,#141b1e) }
+.handoff { border:1px solid #445157; border-radius:7px; background:var(--base) }
+.handoff h3 { padding:16px 20px; border-bottom:1px dashed #485961; color:var(--amber); font-size:.875rem; letter-spacing:.03em }
+.handoff ol { list-style:none; padding:0 20px }
+.handoff li { padding:16px 0 }
+.handoff li + li { border-top:1px solid var(--line) }
+.handoff .label { color:var(--mint); margin-bottom:5px }
+.collab .secondary { display:inline-flex; color:var(--amber); margin-top:16px; text-underline-offset:4px }
+.collab .secondary:hover { text-decoration:underline }
+.copy-button { display:inline-flex; align-items:center; gap:8px; min-height:44px; margin-top:18px; color:var(--amber); font-weight:650 }
+.copy-button:hover { color:white }
+.faq details { border-bottom:1px solid var(--line) }
+.faq details:first-child { border-top:1px solid var(--line) }
+.faq p { padding:0 16px 22px 0 }
+.invitation .wrap { flex-wrap:wrap; gap:24px; padding-block:48px }
+.invitation p { margin-top:12px }
+footer .wrap { padding-block:20px; gap:8px 24px; flex-wrap:wrap; font-size:.875rem }
+footer .row { flex-wrap:wrap }
+footer button { min-height:44px; color:var(--mint); text-decoration:underline; text-underline-offset:4px }
+@media(max-width:380px) {
+  .wrap { width:calc(100% - 24px) }
+  .brand { font-size:1.18rem }
+  nav .cta { padding-inline:9px; font-size:.8125rem }
+  .device { padding:8px }
+  .config { padding-inline:8px }
+  .tape,.switch { gap:3px }
+  .tape span { min-width:31px }
+  .switch span { min-width:44px }
+  .stages button { font-size:.8125rem }
+  .stages button span { margin-right:1px; font-size:.75rem }
+  .verdict { padding-inline:8px; font-size:.875rem }
+  .verdict .label { font-size:.6875rem }
+  .device-head .label { font-size:.69rem }
+}
+@media(min-width:560px) {
+  .wrap { width:min(90%,660px) }
+  .brand { font-size:1.5rem }
+  .brand svg { width:38px }
+  .cta { padding:14px 22px; font-size:1.0625rem }
+  nav .icon { display:block }
+  .hero .wrap,.pair { padding-block:68px }
+  .device { padding:18px }
+  .device-head { margin:0 2px 16px }
+  .device-head .label { font-size:.875rem }
+  .device-head small { font-size:.875rem }
+  .config,.verdict { padding:16px 22px }
+  .config .label { font-size:.75rem }
+  .tape,.switch { gap:8px; font-size:1.0625rem }
+  .tape span { min-width:44px }
+  .switch span { min-width:58px }
+  .verdict { font-size:1.0625rem }
+  .verdict .label { font-size:.875rem }
+  .stages button { font-size:1rem }
+  .explain { min-height:3.1em; font-size:1rem }
+  .prompt { padding:28px }
+}
+@media(min-width:900px) {
+  .wrap { width:min(91%,1210px) }
+  header .wrap { min-height:80px }
+  nav a:not(.cta) { display:flex; font-size:.94rem; color:var(--muted) }
+  nav.row { gap:clamp(20px,3vw,44px) }
+  nav .cta { padding:9px 16px; font-size:.94rem }
+  .hero .wrap,.pair { grid-template-columns:minmax(0,1fr) minmax(0,1.05fr); column-gap:6%; padding-block:clamp(64px,6.8vw,106px); align-items:start }
+  .hero .wrap { align-items:center; column-gap:4%; padding-block:clamp(54px,5.6vw,92px) }
+  h1 { font-size:clamp(3.6rem,6.15vw,5.5rem) }
+  .lead { font-size:clamp(1.1rem,1.45vw,1.25rem) }
+  .actions { margin-top:30px; gap:12px 24px }
+  .preview { margin-top:18px }
+  .steps li { padding-left:56px }
+  .invitation .wrap { padding-block:68px }
+}
+@media(min-width:900px) and (max-width:1140px) {
+  .device { padding:12px }
+  .config,.verdict { padding:12px 16px }
+  .explain { min-height:4.6em; font-size:.9375rem }
+  .actions .cta { font-size:1rem; padding-inline:14px }
+  .actions { column-gap:16px }
+}
+@media(prefers-reduced-motion:reduce) {
+  [data-stage="2"] .flow { animation:none }
+}
+</style>
+</head>
+<body id="top">
+
+<a class="skip" href="#main">Skip to main content</a>
+<header>
+  <div class="wrap row spread">
+    <a class="brand row" href="#top">
+      <svg width="38" height="40" viewBox="0 0 40 42" aria-hidden="true" fill="none" stroke="#111a21" stroke-linejoin="round" stroke-linecap="round" stroke-width="2.5">
+        <path fill="#ffbc57" d="m20 2 17 9-17 10L3 11Z"/>
+        <path fill="#14846e" d="m20 21 17-10v19L20 40Z"/>
+        <path fill="#fff" d="m3 11 17 10v19L3 30Z"/>
+        <path d="m25 27 3 2 5-10" stroke="white"/>
+        <path d="m11 7 17 9"/>
+      </svg>
+      <span>agnostic<b>BOX</b></span>
+    </a>
+    <nav class="row" aria-label="Main">
+      <a href="#how">How it works</a>
+      <a href="#review">Code review</a>
+      <a href="#agents">AI agents</a>
+      <a href="#faq">FAQ</a>
+      <a class="cta" href="https://agnosticbox-invites.pnmcguire4.chatgpt.site/">Apply for an invite</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+  <section class="hero" aria-labelledby="intro">
+    <div class="wrap">
+      <div>
+        <p class="label open">Taking applications now</p>
+        <h1 id="intro">Give code<br>review a<br><span>replay button.</span></h1>
+        <p class="lead">Your AI agent says the test passed. Can a reviewer reproduce it? Run a small SBX-1 program in agnosticBOX and share a JSON receipt they can check offline with an independent engine.</p>
+        <div class="row actions">
+          <a class="cta" href="https://agnosticbox-invites.pnmcguire4.chatgpt.site/">Apply for an invite</a>
+          <a href="#replay" id="tour" class="secondary">Step through <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16m-7-7 7 7 7-7"/></svg></a>
+        </div>
+        <p class="preview">Developer preview 0.3.0 · Access by invitation</p>
+      </div>
+      <figure aria-label="Interactive replay of the addition example">
+        <div class="device" id="replay" data-state="match" data-stage="3">
+          <div class="device-head row spread">
+            <span class="label row"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M1 12h5l3-9 6 18 3-9h5"/></svg> SBX-1 / Sum</span>
+            <small>Recorded demo</small>
+          </div>
+          <div class="panel">
+            <div class="row spread config">
+              <div>
+                <span class="label">Input tape</span>
+                <div class="tape row"><span>5</span> + <span>10</span> + <span>27</span></div>
+              </div>
+              <div>
+                <span class="label" id="claim">Claimed sum</span>
+                <div class="switch row" role="radiogroup" aria-labelledby="claim">
+                  <label><input type="radio" name="claim" value="42" checked disabled><span>42</span></label>
+                  <label><input type="radio" name="claim" value="43" disabled><span>43</span></label>
+                </div>
+              </div>
+            </div>
+            <svg class="schematic" viewBox="0 0 500 204" aria-hidden="true">
+              <defs>
+                <pattern id="mesh" width="14" height="14" patternUnits="userSpaceOnUse">
+                  <circle r="1" cx="7" cy="7" fill="#466067"/>
+                </pattern>
+                <pattern id="scan" width="6" height="4" patternUnits="userSpaceOnUse">
+                  <path d="M0 1H6" stroke="#9ee9cf" opacity=".09"/>
+                </pattern>
+                <radialGradient id="phosphor">
+                  <stop stop-color="#21433d"/>
+                  <stop offset="1" stop-color="#0a1919"/>
+                </radialGradient>
+                <path id="route" d="M179 102h40l43-46h32M179 102h40l43 46h32"/>
+              </defs>
+              <path fill="#0b171e" d="M0 0h500v204H0z"/>
+              <path fill="url(#mesh)" d="M0 0h500v204H0z"/>
+              <path d="M7 18V7h11m464 0h11v11M7 186v11h11m464 0h11v-11" stroke="#5a717d" stroke-width="1.5" fill="none"/>
+              <g class="wires">
+                <path d="M179 88h35l42-45h38M179 116h35l42 45h38M0 92h43M0 102h43M0 112h43"/>
+                <use href="#route"/>
+                <use class="flow" href="#route"/>
+              </g>
+              <g fill="#73ecc4"><circle cx="219" cy="102" r="4"/><circle cx="294" cy="56" r="4"/><circle cx="294" cy="148" r="4"/></g>
+              <g class="shell">
+                <rect x="36" y="79" width="146" height="42" rx="4"/>
+                <rect x="50" y="151" width="119" height="17" rx="4"/>
+                <rect x="43" y="37" width="132" height="118" rx="10"/>
+                <rect x="52" y="46" width="114" height="81" rx="7" fill="url(#phosphor)" stroke="#0a1218" stroke-width="4"/>
+              </g>
+              <rect x="52" y="46" width="114" height="81" rx="6" fill="url(#scan)"/>
+              <g class="face">
+                <path class="happy" d="M74 68h12v21H74zm58 0h12v21h-12zm-44 29h7v7h28v-7h7v7h-7v7H95v-7h-7z"/>
+                <path class="worried" d="M73 63h10v6h9v8h-9v-6H73zm54 6h9v-6h10v8h-10v6h-9zM78 81h10v10H78zm52 0h10v10h-10zm-42 28h7v-7h28v7h7v7h-7v-7H95v7h-7z"/>
+                <path class="thinking" d="M81 69h12v15H81zm57 0h12v15h-12zm-24 31h20v7h-20z"/>
+                <circle cx="61" cy="140" r="4"/>
+              </g>
+              <path d="M103 140h55M66 168v5m86-5v5" stroke="#081014" stroke-width="5"/>
+              <path d="M27 179h163" stroke="#45656b" stroke-width="1.5" stroke-dasharray="6 3"/>
+              <g fill="#0c2025" stroke="#38605c" stroke-width="1.5">
+                <rect x="294" y="19" width="176" height="74" rx="6"/>
+                <rect x="294" y="111" width="176" height="74" rx="6"/>
+              </g>
+              <text x="312" y="47">JavaScript</text>
+              <text x="312" y="139">Python</text>
+              <g class="readings">
+                <text class="reading" x="312" y="75">Sum = 42</text>
+                <text class="reading" x="312" y="167">Sum = 42</text>
+              </g>
+            </svg>
+            <div class="row spread verdict">
+              <span id="verdict">✓ All 6 checks match</span>
+              <span class="label" id="counter">23 steps · Halted</span>
+            </div>
+          </div>
+          <div class="row stages" role="group" aria-label="Walk through this replay" hidden>
+            <button aria-pressed="false"><span>01</span> Inputs</button>
+            <button aria-pressed="false"><span>02</span> Replay</button>
+            <button aria-pressed="true"><span>03</span> Compare</button>
+          </div>
+          <div class="explain" role="status" aria-atomic="true">
+            <p>JavaScript and Python both returned <code>Sum = 42</code>. Both matched the six checks in the original receipt.</p>
+          </div>
+        </div>
+        <figcaption class="note">This demo uses recorded results. No engine runs on this page.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section id="how" class="band wash" aria-labelledby="why">
+    <div class="wrap pair">
+      <div class="copy">
+        <div class="label kicker">01 / Inside a replay</div>
+        <h2 id="why">What happened on the other machine?</h2>
+        <p>A screenshot can show the answer. It leaves the reviewer guessing which inputs, code and settings produced it. An agnosticBOX receipt carries all three, along with the result.</p>
+        <h3>Follow the loop</h3>
+        <p>Here, <code>IN</code> reads the next integer into <code>r0</code>. Each <code>ADD</code> updates <code>r1</code> from 0 to 5, then 15, then 42. An empty tape returns 0. The program jumps to <code>done</code>, prints the total and halts.</p>
+        <h3>Change one thing</h3>
+        <p>Choose <strong>43</strong> in the <a href="#replay">recorded demo</a>. Only the claimed console text changes. The engines still agree on 42, so each flags the same discrepancy. Five other checks still match, including the final state hash.</p>
+      </div>
+      <div class="evidence">
+        <div class="row spread file mono"><span class="row"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7-5 5 5 5m10-10 5 5-5 5m-3-14-4 18"/></svg> sum.sbx</span><span class="label">SBX-1 assembly</span></div>
+        <pre class="source" aria-label="SBX-1 addition program"><code><span class="n" aria-hidden="true">3</span>    <b>MOV</b> r1, <em>0</em>
+<span class="n" aria-hidden="true">4</span><i>next:</i>
+<span class="n" aria-hidden="true">5</span>    <b>IN</b> r0
+<span class="n" aria-hidden="true">6</span>    <b>CMP</b> r0, <em>0</em>
+<span class="n" aria-hidden="true">7</span>    <b>JEQ</b> done
+<span class="n" aria-hidden="true">8</span>    <b>ADD</b> r1, r0
+<span class="n" aria-hidden="true">9</span>    <b>JMP</b> next
+<span class="n" aria-hidden="true">10</span><i>done:</i>
+<span class="n" aria-hidden="true">11</span>    <b>PRINT</b> <em>"Sum = "</em>
+<span class="n" aria-hidden="true">12</span>    <b>OUT</b> r1
+<span class="n" aria-hidden="true">13</span>    <b>PUTC</b> <em>'\n'</em>
+<span class="n" aria-hidden="true">14</span>    <b>HALT</b></code></pre>
+        <details class="verify">
+            <summary>Original receipt · Six checks and hashes</summary>
+            <div class="verify-body">
+              <p>Each engine replayed this example and matched the receipt on program hash, status, fault, step count, console output and final state hash. This is a recorded result. The code above omits two lines of comments. The original run used seed 1 and a limit of 1,000,000 instructions. It halted after 23 steps with no fault.</p>
+              <dl>
+                <dt>Program hash</dt>
+                <dd><code>aa85753a4becb3352294611242c2c224c28494f33fb32371aa3d0bdef9eac1fe</code></dd>
+                <dt>Final state hash</dt>
+                <dd><code>a0d67aad6746a714501627f499da879f8a4a6c9183f4e945006b26887fe35acd</code></dd>
+              </dl>
+            </div>
+          </details>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" id="review" aria-labelledby="practice">
+    <div class="wrap pair">
+      <div class="copy">
+        <div class="label kicker">02 / Engineering workflow</div>
+        <h2 id="practice">Bring the receipt to your pull request.</h2>
+        <p>Start with one rule worth debating. For a retry limit of three, should the third failure trigger another attempt? Agree on the answer before anyone asks an agent to write the code.</p>
+        <div class="terminal">
+          <div class="label">Verify from the preview ZIP</div>
+          <code>node cli.js verify receipt.json</code>
+          <code>python sbx.py verify receipt.json</code>
+        </div>
+        <p class="note">Place the receipt in the extracted folder. Run both commands there with Node.js 18+ and Python 3.</p>
+      </div>
+      <ol class="steps">
+        <li><span>1</span><h3>Isolate the rule</h3>
+          <p>Express the decision as a small SBX-1 program. Pick inputs on both sides of the boundary. Write down expected outputs separately from the implementation.</p></li>
+        <li><span>2</span><h3>Attach a repeatable case</h3>
+          <p>Run the program and save a receipt for each case. Share the files and the expected answers with your reviewer after checking for private data.</p></li>
+        <li><span>3</span><h3>Get an independent reading</h3>
+          <p>The browser and Node.js use one JavaScript engine. Python implements the same machine separately. Checking both can expose an interpreter bug that repeating the original run would miss.</p></li>
+        <li><span>4</span><h3>Check the requirement, too</h3>
+          <p>A bad rule can replay perfectly. Confirm the program halted as intended and compare its output with the agreed answer. Keep the case for the next change and run it against the new code.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="band wash" id="agents" aria-labelledby="agent-title">
+    <div class="wrap pair">
+      <div class="copy">
+        <div class="label kicker">03 / Building with AI</div>
+        <h2 id="agent-title">Ask for the run behind the answer.</h2>
+        <p>With the preview’s local MCP server connected, try this prompt in your coding assistant. Ask for the receipt even if the chat already says the test passed.</p>
+        <p>Using the browser? Choose <strong>Read the input tape</strong>, set the inputs to <code>5, 10, 27</code> and select <strong>Run</strong>. Save the receipt and let a teammate replay it.</p>
+      </div>
+      <div class="prompt">
+        <div class="label row"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m4 4 8 8-8 8m9 0h8"/></svg> Prompt for your agent</div>
+        <p id="prompt">Use agnosticBOX to sum 5, 10 and 27. Find the input tape example with sbx_examples, run it with sbx_run and give me the JSON receipt. Pass that receipt to sbx_verify. Report which engines actually ran, whether each matched the receipt, and whether the console printed “Sum = 42”. If you can’t run a check, say which one you skipped.</p>
+        <button class="copy-button" id="copy-prompt" hidden><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9h11v12H9zM5 15H3V3h11v2"/></svg><span aria-live="polite">Copy prompt</span></button>
+      </div>
+    </div>
+  </section>
+  <section class="band collab" id="collaboration" aria-labelledby="collab-title">
+    <div class="wrap pair">
+      <div class="copy">
+        <div class="label kicker">04 / Optional companion tests</div>
+        <h2 id="collab-title">Pick up the review tomorrow.</h2>
+        <p>It’s easy to lose a decision between coding sessions. Try handing off the retry rule from one agent to another. Can tomorrow’s reviewer find the decision, inspect the change and repeat the test?</p>
+        <p>As an agnosticBOX tester you can opt into testing <a href="https://github.com/pnmcguire480/cairntir/releases/tag/alpha-2.0.0a5">Cairntir 2.0 Alpha 5</a> and request a separate invitation to <strong>Completion Djinn</strong>, a private project. Both are optional.</p>
+        <p class="note">You carry the notes and receipt between tools manually. Each tool works on its own.</p>
+        <a class="secondary" href="https://agnosticbox-invites.pnmcguire4.chatgpt.site/">Apply and choose your tests</a>
+      </div>
+      <div class="handoff">
+        <h3 class="mono row"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5v14M6 16l12-8M5 2a2 2 0 1 0 .01 0M5 18a2 2 0 1 0 .01 0M18 4a2 2 0 1 0 .01 0"/></svg> review / retry-limit</h3>
+        <ol>
+          <li>
+            <div class="label">01 · Cairntir</div>
+            <p>Save the agreed rule for the next AI session. After two failed attempts, retry. After three, stop.</p>
+          </li>
+          <li>
+            <div class="label">02 · Completion Djinn</div>
+            <p>Prepare the change for human review. Point out which line enforces the limit and which two cases a reviewer should check.</p>
+          </li>
+          <li>
+            <div class="label">03 · agnosticBOX</div>
+            <p>Model the decision in SBX-1. Have a reviewer independently replay both cases and compare the answers with the saved rule.</p>
+          </li>
+          <li>
+            <div class="label">04 · Back to Cairntir</div>
+            <p>Record the results and receipt paths alongside the decision. Run the app’s native CI separately to check the actual implementation.</p>
+          </li>
+        </ol>
+      </div>
+    </div>
+  </section>
+  <section class="wrap band pair" id="faq" aria-labelledby="questions">
+    <div>
+      <div class="label kicker">05 / FAQ</div>
+      <h2 id="questions">Before you apply</h2>
+    </div>
+    <div class="faq">
+      <details>
+        <summary>What can I run?</summary>
+        <p>The preview runs SBX-1 assembly, a small instruction set for integer operations, branching, memory, console output and a 64 × 64 display. The virtual computer has no access to host files, network or clock. Native apps and operating system tests are outside its scope.</p>
+      </details>
+      <details>
+        <summary>How do I use it with an AI agent?</summary>
+        <p>Connect a compatible client to the local Model Context Protocol (MCP) server. Your agent can read the SBX-1 specification, run a program and replay a receipt. You can also work directly in the browser or at the command line.</p>
+      </details>
+      <details>
+        <summary>Does a verified result mean the code is correct?</summary>
+        <p>Verification tells you whether the recorded result repeats. A bug can repeat too. Compare the output with your own expected answer. Receipts are unsigned, so they cannot establish who ran the code.</p>
+      </details>
+      <details>
+        <summary>What data leaves my device?</summary>
+        <p>The workbench runs offline and can save a draft in your browser. A receipt includes source code, inputs, output and details about the original run. Review it before sharing. Any connected AI service follows its own data policies.</p>
+      </details>
+      <details>
+        <summary>How do invitations work?</summary>
+        <p>Tell us your email, platform and what you want to test. We review requests privately and email selected testers. Applying does not guarantee a place. Leave private code, company data and credentials out of your application.</p>
+      </details>
+    </div>
+  </section>
+  <section class="invitation band" aria-labelledby="invite">
+    <div class="wrap row spread">
+      <div>
+        <h2 id="invite">What would you replay?</h2>
+        <p>Apply to try agnosticBOX with your team or AI agent.</p>
+      </div>
+      <a class="cta" href="https://agnosticbox-invites.pnmcguire4.chatgpt.site/">Apply for an invite</a>
+    </div>
+  </section>
+</main>
+<footer class="band">
+  <div class="wrap row spread">
+    <p>agnosticBOX · Developer preview 0.3.0</p>
+    <div class="row">
+      <button type="button" id="copy" aria-live="polite" hidden>Copy page link</button>
+      <a href="#top">Back to top ↑</a>
+    </div>
+  </div>
+</footer>
+<script>
+  // Interactive illustration of a fixed receipt. No interpreter is bundled.
+  const replay = document.getElementById('replay');
+  const choices = [...replay.querySelectorAll('input')];
+  const stages = [...replay.querySelectorAll('.stages button')];
+  const verdict = document.getElementById('verdict');
+  const counter = document.getElementById('counter');
+  const explain = replay.querySelector('.explain');
+
+  function showStage(stage) {
+    const changed = choices[1].checked;
+    const mismatch = stage === 3 && changed;
+    replay.dataset.stage = stage;
+    replay.dataset.state = stage < 3 ? 'pending' : mismatch ? 'mismatch' : 'match';
+    stages.forEach((button, index) => button.setAttribute('aria-pressed', index + 1 === stage));
+    let message;
+    if (stage === 1) {
+      verdict.textContent = '5 + 10 + 27';
+      counter.textContent = 'Seed 1 · Limit 1M';
+      message = 'The receipt fixes the code, input tape, seed and step limit. Select <strong>Replay</strong> to see what each engine returned.';
+    } else if (stage === 2) {
+      verdict.textContent = 'Both returned 42';
+      counter.textContent = '23 steps · Halted';
+      message = 'JavaScript and Python each printed <code>Sum = 42</code>. Select <strong>Compare</strong> to check the claim against both runs.';
+    } else if (mismatch) {
+      verdict.textContent = '× Console mismatch';
+      counter.textContent = '5 of 6 match';
+      message = '<strong>Claimed <code>Sum = 43</code>.</strong> Both engines printed <code>Sum = 42</code>. Only the console check fails. Choose 42 to restore the original.';
+    } else {
+      verdict.textContent = '✓ All 6 checks match';
+      counter.textContent = '23 steps · Halted';
+      message = 'Both engines printed <code>Sum = 42</code>. <strong>Try claiming 43</strong> above to change one field in the receipt.';
+    }
+    explain.innerHTML = '<p>' + message + '</p>';
+  }
+  choices.forEach(input => {
+    input.disabled = false;
+    input.addEventListener('change', () => showStage(3));
+  });
+  stages.forEach((button, index) => button.addEventListener('click', () => showStage(index + 1)));
+  replay.querySelector('.stages').hidden = false;
+  document.getElementById('tour').addEventListener('click', event => {
+    event.preventDefault();
+    showStage(1);
+    stages[0].focus({ preventScroll:true });
+    replay.scrollIntoView({ block:'center' });
+  });
+  showStage(3);
+
+  function copyAction(button, label, content, success, failure) {
+    if (!navigator.clipboard?.writeText) return;
+    button.hidden = false;
+    const original = label.textContent;
+    let reset;
+    button.addEventListener('click', async () => {
+      clearTimeout(reset);
+      try {
+        await navigator.clipboard.writeText(content);
+        label.textContent = success;
+      } catch {
+        label.textContent = failure;
+      }
+      reset = setTimeout(() => { label.textContent = original; }, 4000);
+    });
+  }
+  const promptButton = document.getElementById('copy-prompt');
+  copyAction(promptButton, promptButton.querySelector('span'), document.getElementById('prompt').textContent,
+    'Prompt copied', 'Copy failed. Select the prompt above.');
+  if (location.protocol === 'https:') {
+    const share = document.getElementById('copy');
+    copyAction(share, share, location.origin + location.pathname, 'Link copied', 'Copy failed. Try the address bar.');
+  }
+</script>
+</body>
+</html>
